@@ -31,7 +31,13 @@ def load_trace(path: PathLike) -> Trace:
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"no such file: {path}")
-    stream = obspy.read(str(path))
+    try:
+        stream = obspy.read(str(path))
+    except TypeError as exc:
+        # ObsPy raises TypeError("Unknown format ...") for files it cannot parse.
+        raise ValueError(f"{path.name}: not a waveform format ObsPy can read") from exc
+    if len(stream) == 0:
+        raise ValueError(f"{path.name}: file contains no traces")
     if len(stream) > 1:
         log.warning("%s contains %d traces; using the first", path.name, len(stream))
     tr = stream[0]

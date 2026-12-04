@@ -20,6 +20,13 @@ def test_missing_file(tmp_path):
         load_trace(tmp_path / "nope.mseed")
 
 
+def test_unreadable_file(tmp_path):
+    path = tmp_path / "notes.txt"
+    path.write_text("not a waveform\n")
+    with pytest.raises(ValueError, match="notes.txt: not a waveform format"):
+        load_trace(path)
+
+
 def test_other_sampling_rates_are_skipped(mseed_files, caplog):
     st = obspy.read(str(mseed_files[1]))
     st[0].stats.sampling_rate = 40.0

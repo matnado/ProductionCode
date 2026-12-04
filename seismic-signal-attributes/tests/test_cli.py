@@ -31,6 +31,13 @@ def test_bad_input_returns_error_code(tmp_path, caplog):
     assert "no such file" in caplog.text
 
 
+def test_unreadable_input_returns_error_code(tmp_path, caplog):
+    path = tmp_path / "notes.txt"
+    path.write_text("not a waveform\n")
+    assert main(["build", str(path), "--output-dir", str(tmp_path / "out")]) == 2
+    assert "notes.txt: not a waveform format" in caplog.text
+
+
 def test_console_script_help():
     result = subprocess.run(
         [sys.executable, "-m", "seismic_signal_attributes.cli", "build", "--help"],
